@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pour Wine</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: black;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            font-family: sans-serif;
+            overflow: hidden;
+        }
+
+        #pourBtn {
+            width: 100%;
+            height: 40vh;
+            border: none;
+            outline: none;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            background-color: #555; /* Default Gray */
+            transition: background-color 0.1s;
+            cursor: pointer;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        #pourBtn.active {
+            background-color: #800020; /* Wine Red */
+        }
+    </style>
+</head>
+<body>
+
+<button id="pourBtn">POUR WINE</button>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    const btn = document.getElementById('pourBtn');
+
+    // send data to server
+    function startPour(e) {
+        e.preventDefault();
+        btn.classList.add('active');
+        btn.innerText = "POURING...";
+        socket.emit('start_pour');
+        console.log("Pouring started");
+    }
+
+    function stopPour() {
+        btn.classList.remove('active');
+        btn.innerText = "POUR WINE";
+        socket.emit('stop_pour');
+        console.log("Pouring stopped");
+    }
+
+    // listen!
+    btn.addEventListener('pointerdown', startPour);
+    btn.addEventListener('pointerup', stopPour);
+    btn.addEventListener('pointerleave', stopPour); // Stops if finger slides off
+</script>
+</body>
+</html>

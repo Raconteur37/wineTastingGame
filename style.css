@@ -1,0 +1,137 @@
+/* 1. The Stage */
+body {
+    background-color: #0f0f0f; /* Dark background for better contrast on projector */
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* 2. The Glass Container */
+#glass {
+    width: 350px;
+    height: 600px;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    border-top: none;
+    border-radius: 0 0 50px 50px;
+    position: relative;
+    margin-bottom: 50px;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(5px); /* Frosted glass effect */
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+}
+
+
+#wine {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 0%;
+    background: linear-gradient(to top, #4a0e0e 0%, #800020 75%, #a52a2a 100%);
+    transition: height 0.3s ease-out;
+    /* This creates a sharp "surface" line */
+    border-top: 2px solid rgba(255, 255, 255, 0.4);
+    box-shadow: inset 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+
+#stream {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    /* Height will now be set by JavaScript */
+    background: linear-gradient(to bottom,
+    rgba(128, 0, 32, 0) 0%,
+    #800020 20%,
+    #4a0e0e 100%
+    );
+    opacity: 0;
+    transition: opacity 0.2s, width 0.3s ease-in-out;
+    z-index: 1;
+    clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
+    pointer-events: none;
+}
+
+#glass {
+    /* makes sure glass stays on top */
+    z-index: 2;
+}
+
+
+.reflection {
+    position: absolute;
+    top: 5%;
+    left: 8%;
+    width: 12%;
+    height: 90%;
+    background: linear-gradient(to right, rgba(255, 255, 255, 0.1), transparent);
+    border-radius: 30px;
+    z-index: 5;
+    pointer-events: none;
+}
+
+
+#goal-line {
+    position: absolute;
+    bottom: 85%; /* Adjust where the target is */
+    width: 100%;
+    height: 2px;
+    border-top: 2px dashed rgba(255, 255, 255, 0.5);
+    z-index: 4;
+}
+
+
+#admin-controls {
+    position: fixed;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 100;
+}
+
+.admin-btn {
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.admin-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+
+#results-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    display: none; /* Hidden by default */
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+}
+
+#results-content {
+    background: #222;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    border: 2px solid #800020;
+}
+
+#distance-text {
+    font-size: 2.5rem;
+    margin: 20px 0;
+}

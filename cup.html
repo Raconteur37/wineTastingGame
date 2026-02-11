@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Giant Wine Cup</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stream"></div>
+
+<div id="glass">
+    <div class="reflection"></div>
+    <div id="goal-line"></div>
+    <div id="wine"></div>
+</div>
+
+<div id="admin-controls">
+    <button onclick="resetCup()" class="admin-btn">RESET CUP</button>
+    <button onclick="checkResults()" class="admin-btn">CHECK RESULTS</button>
+</div>
+
+<div id="results-overlay">
+    <div id="results-content">
+        <h2>Distance to Goal</h2>
+        <p id="distance-text">--</p>
+        <button onclick="hideResults()">CLOSE</button>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    const wine = document.getElementById('wine');
+    const stream = document.getElementById('stream');
+
+
+    let currentLevel = 0;
+    const goalValue = 85; // matches bottom: 85%
+
+    // --- SOCKET LOGIC ---
+    socket.on('update_game', (data) => {
+        currentLevel = data.level; // Update global variable
+
+        // update wine height
+        wine.style.height = data.level + "%";
+
+        // stream logic
+        if (data.count > 0) {
+            stream.style.opacity = "0.9";
+            stream.style.width = Math.min(data.count * 10, 200) + "px";
+
+
+            const wineRect = wine.getBoundingClientRect();
+            stream.style.height = wineRect.top + "px";
+        } else {
+            stream.style.opacity = "0";
+            stream.style.width = "0px";
+        }
+    });
+
+    // buttons
+    function resetCup() {
+        if(confirm("Reset the wine level for everyone?")) {
+            socket.emit('reset_game');
+        }
+    }
+
+    function checkResults() {
+        const diff = (goalValue - currentLevel).toFixed(1);
+        const overlay = document.getElementById('results-overlay');
+        const text = document.getElementById('distance-text');
+
+        overlay.style.display = 'flex';
+
+        if (diff > 0) {
+            text.innerText = `You need ${diff}% more to hit the line!`;
+            text.style.color = "white";
+        } else if (diff <= 0 && diff > -1) {
+            text.innerText = "PERFECT POUR!";
+            text.style.color = "#00ff00";
+        } else {
+            text.innerText = `OVERFLOW! You went ${Math.abs(diff)}% over!`;
+            text.style.color = "#ff4444";
+        }
+    }
+
+    function hideResults() {
+        document.getElementById('results-overlay').style.display = 'none';
+    }
+</script>
+</body>
+</html>
